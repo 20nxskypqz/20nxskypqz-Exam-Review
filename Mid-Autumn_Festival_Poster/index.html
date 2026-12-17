@@ -36,10 +36,10 @@
       overflow-x: hidden;
     }
 
-    /* Exact 16:9 Slide Canvas (1280 x 720) */
+    /* Exact A4 Landscape Aspect Ratio Canvas (1280 x 905 px ≈ 297 x 210 mm) */
     #poster-canvas {
       width: 1280px;
-      height: 720px;
+      height: 905px;
       background: #0B132B;
       display: flex;
       overflow: hidden;
@@ -63,9 +63,9 @@
       box-shadow: 0 0 0 2px rgba(245, 196, 81, 0.45);
     }
 
-    /* Exact Print-to-PDF Rules: Guarantees 100% Vector Accuracy (Fonts, Icons, Colors, Layout) */
+    /* Exact Print-to-PDF Rules: True A4 Landscape (297mm x 210mm) Edge-to-Edge */
     @page {
-      size: 1280px 720px;
+      size: A4 landscape;
       margin: 0;
     }
 
@@ -77,8 +77,8 @@
       }
 
       html, body {
-        width: 1280px !important;
-        height: 720px !important;
+        width: 297mm !important;
+        height: 210mm !important;
         margin: 0 !important;
         padding: 0 !important;
         background: #0B132B !important;
@@ -90,24 +90,28 @@
       }
 
       #stage-wrapper {
-        width: 1280px !important;
-        height: 720px !important;
+        width: 297mm !important;
+        height: 210mm !important;
         margin: 0 !important;
         padding: 0 !important;
         display: block !important;
+        overflow: hidden !important;
       }
 
       #scale-container {
-        width: 1280px !important;
-        height: 720px !important;
+        width: 297mm !important;
+        height: 210mm !important;
         margin: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
       }
 
       #poster-canvas {
-        transform: none !important;
-        box-shadow: none !important;
         width: 1280px !important;
-        height: 720px !important;
+        height: 905px !important;
+        transform: scale(0.877) !important;
+        transform-origin: top left !important;
+        box-shadow: none !important;
         margin: 0 !important;
       }
 
@@ -132,7 +136,7 @@
             Mid-Autumn Festival Poster
           </h2>
           <p class="text-xs text-slate-400">
-            คลิกที่ข้อความบนโปสเตอร์เพื่อแก้ไขได้ • ขนาดต้นฉบับ 1280 × 720 px (16:9)
+            คลิกที่ข้อความบนโปสเตอร์เพื่อแก้ไขได้ • ขนาด A4 แนวนอน (297 × 210 มม.)
           </p>
         </div>
       </div>
@@ -178,16 +182,16 @@
   <!-- Responsive Stage Wrapper -->
   <main id="stage-wrapper" class="w-full flex-1 flex flex-col items-center justify-center p-4 sm:p-6 md:p-8">
 
-    <!-- Scaled Container to keep exact 16:9 ratio on any screen -->
+    <!-- Scaled Container to keep exact A4 landscape ratio on any screen -->
     <div id="scale-container" class="relative overflow-hidden rounded-xl ring-1 ring-slate-700/70">
 
       <!-- ========================================================= -->
-      <!-- EXACT ORIGINAL POSTER SLIDE (1280 x 720)                  -->
+      <!-- A4 LANDSCAPE POSTER SLIDE (1280 x 905 -> 297 x 210 mm)    -->
       <!-- ========================================================= -->
       <div id="poster-canvas">
 
         <!-- Left Editorial Poster Canvas -->
-        <div style="flex:0 0 740px;padding:44px 52px 44px 64px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div style="flex:0 0 740px;padding:64px 52px 64px 64px;display:flex;flex-direction:column;justify-content:space-between;">
 
           <!-- Decorative Lunar & Cloud Motif (Text-Free SVG) -->
           <svg width="260" height="36" viewBox="0 0 260 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -213,12 +217,12 @@
           </div>
 
           <!-- Date & Time Highlight Block -->
-          <div style="background:#162244;border-radius:14px;padding:20px 26px;display:flex;align-items:center;gap:28px;">
+          <div style="background:#162244;border-radius:14px;padding:24px 28px;display:flex;align-items:center;gap:28px;">
             <p contenteditable="true" style="font-size:18px;font-weight:600;color:#FFF8EB;margin:0;flex:1 1 0;">
               <i class="fa-solid fa-calendar-days" style="color:#F5C451;margin-right:10px;"></i><strong>Wednesday, September 15, 2027</strong><br>
               <span style="font-size:15px;font-weight:400;color:#CBD5E1;">15th Day of the 8th Lunar Month</span>
             </p>
-            <div style="width:2px;height:48px;background:#F5C451;opacity:0.4;"></div>
+            <div style="width:2px;height:52px;background:#F5C451;opacity:0.4;"></div>
             <p contenteditable="true" style="font-size:18px;font-weight:600;color:#FFF8EB;margin:0;flex:0 0 220px;">
               <i class="fa-solid fa-clock" style="color:#F5C451;margin-right:10px;"></i><strong>5:00 PM – 10:00 PM</strong><br>
               <span style="font-size:15px;font-weight:400;color:#CBD5E1;">Evening to Night Celebration</span>
@@ -227,13 +231,13 @@
 
           <!-- Festival Highlights -->
           <ul style="list-style:none;margin:0;padding:0;">
-            <li contenteditable="true" style="font-size:20px;font-weight:400;color:#FFF8EB;margin:0 0 16px 0;">
+            <li contenteditable="true" style="font-size:21px;font-weight:400;color:#FFF8EB;margin:0 0 22px 0;">
               <i class="fa-solid fa-moon" style="color:#F5C451;width:30px;text-align:center;margin-right:10px;"></i><strong>Moon &amp; Lantern Viewing :</strong> Glowing lantern arches for memorable photos
             </li>
-            <li contenteditable="true" style="font-size:20px;font-weight:400;color:#FFF8EB;margin:0 0 16px 0;">
+            <li contenteditable="true" style="font-size:21px;font-weight:400;color:#FFF8EB;margin:0 0 22px 0;">
               <i class="fa-solid fa-mug-hot" style="color:#F5C451;width:30px;text-align:center;margin-right:10px;"></i><strong>Mooncake &amp; Tea Tasting :</strong> Classic mooncakes paired with fragrant tea
             </li>
-            <li contenteditable="true" style="font-size:20px;font-weight:400;color:#FFF8EB;margin:0;">
+            <li contenteditable="true" style="font-size:21px;font-weight:400;color:#FFF8EB;margin:0;">
               <i class="fa-solid fa-masks-theater" style="color:#F5C451;width:30px;text-align:center;margin-right:10px;"></i><strong>Live Shows &amp; Riddles :</strong> Lion dance, folk music, and prize games
             </li>
           </ul>
@@ -252,14 +256,14 @@
         <div style="width:5px;background:#F5C451;"></div>
 
         <!-- Right Full-Height Festival Photography -->
-        <div style="flex:1 1 0;height:720px;overflow:hidden;background:#162244;">
+        <div style="flex:1 1 0;height:905px;overflow:hidden;background:#162244;">
           <img
             id="poster-image"
             src="https://images.ctfassets.net/6alb7q886wpg/4TDEnyZJC5jCIydbp7imas/dbaaf257a28536cefa8c16ce2867561d/Hero_Opener_2_5_21_image_by_Henry_Co.png?w=2400&fm=webp&q=75"
             crossorigin="anonymous"
             alt="Glowing red lanterns illuminating a Mid-Autumn Festival night celebration under the full moon"
             style="width:100%;height:100%;object-fit:cover;display:block;"
-            onerror="this.onerror=null;this.src='https://placehold.co/535x720/162244/F5C451?text=Mid-Autumn+Lanterns';"
+            onerror="this.onerror=null;this.src='https://placehold.co/535x905/162244/F5C451?text=Mid-Autumn+Lanterns';"
           >
         </div>
 
@@ -282,185 +286,196 @@
   <script>
     /**
      * Responsive Scaling Logic
-     * Keeps the 1280x720 poster fitting cleanly within any viewport (mobile/tablet/desktop)
+     * Keeps the 1280x905 (A4 Landscape) poster fitting cleanly within any viewport
      * without altering internal pixel geometry.
      */
     const POSTER_WIDTH = 1280;
-    const POSTER_HEIGHT = 720;
+    const POSTER_HEIGHT = 905;
     const posterEl = document.getElementById('poster-canvas');
     const scaleContainer = document.getElementById('scale-container');
     const stageWrapper = document.getElementById('stage-wrapper');
 
-    function fitPosterToScreen() {
-      try {
-        const paddingX = window.innerWidth < 640 ? 32 : 64;
-        const availableWidth = Math.max(280, stageWrapper.clientWidth - paddingX);
-        const scale = Math.min(1, availableWidth / POSTER_WIDTH);
+    function fitPosterToViewport() {
+      if (!posterEl || !scaleContainer || !stageWrapper) return;
+      const wrapperStyle = window.getComputedStyle(stageWrapper);
+      const padX = parseFloat(wrapperStyle.paddingLeft) + parseFloat(wrapperStyle.paddingRight);
+      const availableWidth = Math.max(300, stageWrapper.clientWidth - padX);
+      const scale = Math.min(1, availableWidth / POSTER_WIDTH);
 
-        posterEl.style.transform = `scale(${scale})`;
-        scaleContainer.style.width = `${Math.round(POSTER_WIDTH * scale)}px`;
-        scaleContainer.style.height = `${Math.round(POSTER_HEIGHT * scale)}px`;
-      } catch (err) {
-        console.error('Error scaling poster:', err);
-      }
+      posterEl.style.transform = `scale(${scale})`;
+      scaleContainer.style.width = `${Math.round(POSTER_WIDTH * scale)}px`;
+      scaleContainer.style.height = `${Math.round(POSTER_HEIGHT * scale)}px`;
     }
 
-    /**
-     * Toast Notification Helper (Replaces native alert)
-     */
-    let toastTimer = null;
-    function showToast(title, message, iconClass = 'fa-circle-info', autoHideMs = 5000) {
-      const toast = document.getElementById('status-toast');
-      const toastIcon = document.getElementById('toast-icon');
-      const toastTitle = document.getElementById('toast-title');
-      const toastMessage = document.getElementById('toast-message');
+    window.addEventListener('resize', fitPosterToViewport);
+    window.addEventListener('load', fitPosterToViewport);
+    fitPosterToViewport();
 
-      toastIcon.className = `fa-solid ${iconClass} text-[#F5C451] text-lg mt-0.5`;
+    /**
+     * Toast Notification Helper (Replaces alert())
+     */
+    const toastEl = document.getElementById('status-toast');
+    const toastTitle = document.getElementById('toast-title');
+    const toastMessage = document.getElementById('toast-message');
+    const toastIcon = document.getElementById('toast-icon');
+    const toastClose = document.getElementById('toast-close');
+    let toastTimer = null;
+
+    function showToast(title, message, iconClass = 'fa-circle-info', duration = 4000) {
+      if (!toastEl) return;
       toastTitle.textContent = title;
       toastMessage.textContent = message;
+      toastIcon.className = `fa-solid ${iconClass} text-[#F5C451] text-lg mt-0.5`;
+      toastEl.classList.remove('hidden');
 
-      toast.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
-      if (autoHideMs > 0) {
+      if (duration > 0) {
         toastTimer = setTimeout(() => {
-          toast.classList.add('hidden');
-        }, autoHideMs);
+          toastEl.classList.add('hidden');
+        }, duration);
       }
     }
 
-    document.getElementById('toast-close').addEventListener('click', () => {
-      document.getElementById('status-toast').classList.add('hidden');
-    });
+    if (toastClose) {
+      toastClose.addEventListener('click', () => {
+        toastEl.classList.add('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+      });
+    }
 
     /**
-     * Optional Image Replacement Handler
-     * Allows user to replace the right-side photo with a local image (guarantees zero CORS issues too).
+     * Custom Image Upload Handler
+     * Converts uploaded image to Data URL so PDF export never hits CORS issues.
      */
-    document.getElementById('image-upload').addEventListener('change', (event) => {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
+    const imageUploadInput = document.getElementById('image-upload');
+    const posterImage = document.getElementById('poster-image');
 
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = document.getElementById('poster-image');
-        img.removeAttribute('crossorigin');
-        img.src = e.target.result;
-        showToast('เปลี่ยนรูปภาพสำเร็จ', 'อัปเดตรูปภาพบนโปสเตอร์เรียบร้อยแล้ว พร้อมส่งออกเป็น PDF ครับ', 'fa-circle-check');
-      };
-      reader.readAsDataURL(file);
-    });
+    if (imageUploadInput && posterImage) {
+      imageUploadInput.addEventListener('change', (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          posterImage.src = e.target.result;
+          showToast(
+            'เปลี่ยนรูปภาพสำเร็จ',
+            'อัปเดตรูปภาพบนโปสเตอร์เรียบร้อยแล้ว พร้อมส่งออกเป็น PDF ครับ',
+            'fa-image',
+            3500
+          );
+        };
+        reader.onerror = () => {
+          showToast(
+            'ไม่สามารถอ่านไฟล์รูปภาพได้',
+            'กรุณาลองเลือกไฟล์รูปภาพใหม่อีกครั้งครับ',
+            'fa-triangle-exclamation',
+            4000
+          );
+        };
+        reader.readAsDataURL(file);
+      });
+    }
 
     /**
-     * Method 1: Native Browser Print-to-PDF (Vector-sharp, 100% faithful)
+     * Method 2: Native Vector Print to PDF (100% Exact Sharpness)
      */
-    document.getElementById('btn-print-pdf').addEventListener('click', async () => {
-      try {
-        if (document.fonts && document.fonts.ready) {
-          await document.fonts.ready;
-        }
-        // Clear any active text focus ring before printing
-        if (document.activeElement && document.activeElement.blur) {
+    const btnPrintPdf = document.getElementById('btn-print-pdf');
+    if (btnPrintPdf) {
+      btnPrintPdf.addEventListener('click', () => {
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
           document.activeElement.blur();
         }
         window.print();
-      } catch (err) {
-        console.error('Print error:', err);
-        showToast('ไม่สามารถเปิดหน้าต่างพิมพ์ได้', 'กรุณากด Ctrl+P (หรือ Cmd+P) เพื่อบันทึกเป็น PDF ครับ', 'fa-triangle-exclamation');
-      }
-    });
+      });
+    }
 
     /**
-     * Method 2: Direct .PDF File Download via html2canvas + jsPDF
-     * Captures exact 1280x720 canvas at 2x resolution (2560x1440) and saves directly as PDF.
+     * Method 1: Direct .PDF File Download (html2canvas + jsPDF)
      */
-    document.getElementById('btn-download-pdf').addEventListener('click', async () => {
-      const btn = document.getElementById('btn-download-pdf');
-      const originalBtnHtml = btn.innerHTML;
-
-      try {
-        if (typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined') {
-          showToast(
-            'ไลบรารียังโหลดไม่เสร็จ',
-            'กรุณารอสักครู่แล้วลองใหม่ หรือใช้ปุ่ม "บันทึกเป็น PDF (คมชัด 100%)" แทนครับ',
-            'fa-triangle-exclamation'
-          );
-          return;
-        }
-
-        // Disable button & show loading feedback
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>กำลังสร้าง PDF...</span>';
-        showToast('กำลังแปลงเป็นไฟล์ PDF', 'กรุณารอสักครู่ ระบบกำลังเรนเดอร์ความละเอียดสูง (2x)...', 'fa-spinner fa-spin', 0);
-
-        // Wait for Sarabun font & Font Awesome icons to finish loading
-        if (document.fonts && document.fonts.ready) {
-          await document.fonts.ready;
-        }
-
-        // Clear any active focus outline on contenteditable elements
-        if (document.activeElement && document.activeElement.blur) {
+    const btnDownloadPdf = document.getElementById('btn-download-pdf');
+    if (btnDownloadPdf) {
+      btnDownloadPdf.addEventListener('click', async () => {
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
           document.activeElement.blur();
         }
 
-        // Render unscaled 1280x720 clone at 2x DPI for crisp text, icons, SVG, and colors
-        const canvas = await html2canvas(posterEl, {
-          scale: 2,
-          width: POSTER_WIDTH,
-          height: POSTER_HEIGHT,
-          useCORS: true,
-          allowTaint: false,
-          backgroundColor: '#0B132B',
-          logging: false,
-          onclone: (clonedDoc) => {
-            const clonedPoster = clonedDoc.getElementById('poster-canvas');
-            if (clonedPoster) {
-              clonedPoster.style.transform = 'none';
-              clonedPoster.style.boxShadow = 'none';
-              clonedPoster.style.margin = '0';
-              clonedPoster.style.width = `${POSTER_WIDTH}px`;
-              clonedPoster.style.height = `${POSTER_HEIGHT}px`;
-            }
+        const originalBtnHtml = btnDownloadPdf.innerHTML;
+        btnDownloadPdf.disabled = true;
+        btnDownloadPdf.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>กำลังสร้าง PDF...</span>';
+
+        showToast(
+          'กำลังสร้างไฟล์ PDF ขนาด A4...',
+          'กรุณารอสักครู่ ระบบกำลังเรนเดอร์โปสเตอร์ความละเอียดสูงครับ',
+          'fa-spinner fa-spin',
+          0
+        );
+
+        // Save current transform state so we can capture at true 1280x905 scale
+        const prevTransform = posterEl.style.transform;
+        const prevContainerW = scaleContainer.style.width;
+        const prevContainerH = scaleContainer.style.height;
+
+        try {
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
           }
-        });
 
-        const imgData = canvas.toDataURL('image/png', 1.0);
-        const { jsPDF } = window.jspdf;
+          posterEl.style.transform = 'scale(1)';
+          scaleContainer.style.width = `${POSTER_WIDTH}px`;
+          scaleContainer.style.height = `${POSTER_HEIGHT}px`;
 
-        // Create PDF with exact 1280x720 landscape page dimensions
-        const pdf = new jsPDF({
-          orientation: 'landscape',
-          unit: 'px',
-          format: [POSTER_WIDTH, POSTER_HEIGHT],
-          hotfixes: ['px_scaling']
-        });
+          const canvas = await window.html2canvas(posterEl, {
+            scale: 2,
+            useCORS: true,
+            allowTaint: false,
+            backgroundColor: '#0B132B',
+            width: POSTER_WIDTH,
+            height: POSTER_HEIGHT,
+            windowWidth: POSTER_WIDTH,
+            windowHeight: POSTER_HEIGHT,
+            scrollX: 0,
+            scrollY: 0
+          });
 
-        pdf.addImage(imgData, 'PNG', 0, 0, POSTER_WIDTH, POSTER_HEIGHT, undefined, 'FAST');
-        pdf.save('Mid-Autumn-Festival-Poster.pdf');
+          const imgData = canvas.toDataURL('image/png', 1.0);
+          const { jsPDF } = window.jspdf;
 
-        showToast(
-          'ดาวน์โหลดไฟล์ PDF สำเร็จ!',
-          'บันทึกไฟล์ Mid-Autumn-Festival-Poster.pdf เรียบร้อยแล้วครับ',
-          'fa-circle-check',
-          5000
-        );
-      } catch (err) {
-        console.error('Direct PDF export failed:', err);
-        showToast(
-          'การดาวน์โหลดตรงติดข้อจำกัดของเบราว์เซอร์',
-          'แนะนำให้กดปุ่ม "บันทึกเป็น PDF (คมชัด 100%)" แทน จะได้ไฟล์ PDF ที่เหมือนต้นฉบับ 100% ทุกจุดครับ',
-          'fa-triangle-exclamation',
-          7000
-        );
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = originalBtnHtml;
-      }
-    });
+          // Create PDF with exact A4 Landscape dimensions (297mm x 210mm)
+          const pdf = new jsPDF({
+            orientation: 'landscape',
+            unit: 'mm',
+            format: 'a4'
+          });
 
-    // Initialize layout scaling on load & window resize
-    window.addEventListener('load', fitPosterToScreen);
-    window.addEventListener('resize', fitPosterToScreen);
-    fitPosterToScreen();
+          pdf.addImage(imgData, 'PNG', 0, 0, 297, 210, undefined, 'FAST');
+          pdf.save('Mid-Autumn-Festival-Poster-A4.pdf');
+
+          showToast(
+            'ดาวน์โหลดไฟล์ PDF ขนาด A4 สำเร็จ!',
+            'บันทึกไฟล์ Mid-Autumn-Festival-Poster-A4.pdf เรียบร้อยแล้วครับ',
+            'fa-circle-check',
+            5000
+          );
+        } catch (err) {
+          console.error('PDF export error:', err);
+          showToast(
+            'ไม่สามารถดาวน์โหลด PDF โดยตรงได้',
+            'อาจติดสิทธิ์ CORS ของรูปภาพ แนะนำให้กดปุ่ม "บันทึกเป็น PDF (คมชัด 100%)" หรืออัปโหลดรูปจากเครื่องแทนครับ',
+            'fa-triangle-exclamation',
+            7000
+          );
+        } finally {
+          posterEl.style.transform = prevTransform;
+          scaleContainer.style.width = prevContainerW;
+          scaleContainer.style.height = prevContainerH;
+          fitPosterToViewport();
+
+          btnDownloadPdf.disabled = false;
+          btnDownloadPdf.innerHTML = originalBtnHtml;
+        }
+      });
+    }
   </script>
 </body>
 </html>
