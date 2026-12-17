@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English Idiom Quiz Canvas • สำนวนภาษาอังกฤษ</title>
+
+  <!-- Tailwind CSS for Responsive UI Shell & Controls -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap">
+
+  <!-- Font Awesome 6.5.1 for Crisp Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- html2canvas & jsPDF for Direct A4 PDF Download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Sarabun', sans-serif;
+      background-color: #0b1f1e;
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Exact A4 Landscape Aspect Ratio Canvas (1280 x 905 px ≈ 297 x 210 mm) */
+    #quiz-canvas {
+      width: 1280px;
+      height: 905px;
+      background: linear-gradient(135deg, #0d3b38 0%, #114b46 48%, #0a2d2b 100%);
+      position: relative;
+      overflow: hidden;
+      font-family: 'Sarabun', sans-serif;
+      transform-origin: top left;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      padding: 40px 48px 30px 48px;
+    }
+
+    /* Editable Text Feedback */
+    #quiz-canvas [contenteditable="true"] {
+      outline: none;
+      border-radius: 6px;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    #quiz-canvas [contenteditable="true"]:hover {
+      background-color: rgba(245, 158, 11, 0.10);
+    }
+    #quiz-canvas [contenteditable="true"]:focus {
+      background-color: rgba(245, 158, 11, 0.16);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.55);
+    }
+
+    /* Choice Card Styling */
+    .choice-card {
+      background: #ffffff;
+      border: 2px solid #d1e7e3;
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .choice-card:hover {
+      border-color: #f59e0b;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(13, 59, 56, 0.12);
+    }
+    .choice-card.is-correct {
+      background: #ecfdf5;
+      border-color: #10b981;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.18);
+    }
+    .choice-card.is-wrong {
+      background: #fef2f2;
+      border-color: #ef4444;
+    }
+
+    /* Hidden Answer State (For Classroom Quiz Presentation) */
+    .answer-hidden #answer-panel-content {
+      filter: blur(10px);
+      opacity: 0.2;
+      user-select: none;
+      pointer-events: none;
+    }
+    .answer-hidden #answer-mask {
+      display: flex !important;
+    }
+
+    /* True A4 Landscape Print Rules */
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+
+      html, body {
+        width: 297mm !important;
+        height: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #0d3b38 !important;
+        overflow: hidden !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #stage-wrapper {
+        width: 297mm !important;
+        height: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block !important;
+        overflow: hidden !important;
+      }
+
+      #scale-container {
+        width: 297mm !important;
+        height: 210mm !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+
+      #quiz-canvas {
+        width: 1280px !important;
+        height: 905px !important;
+        transform: scale(0.877) !important;
+        transform-origin: top left !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+      }
+
+      #quiz-canvas [contenteditable="true"] {
+        background-color: transparent !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-start">
+
+  <!-- Top Control Bar (Hidden when exporting/printing PDF) -->
+  <header class="no-print w-full bg-[#091a19]/90 backdrop-blur-md border-b border-emerald-900/70 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-900/80 border border-amber-400/50 flex items-center justify-center text-amber-400 text-lg">
+          <i class="fa-solid fa-feather-pointed"></i>
+        </div>
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-amber-50 leading-tight">
+            English Idiom Quiz Canvas
+          </h2>
+          <p class="text-xs text-emerald-200/75">
+            คลิกข้อความเพื่อแก้ไขได้ • ขนาด A4 แนวนอน (297 × 210 มม.)
+          </p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Toggle Answer Visibility -->
+        <button id="btn-toggle-answer" type="button" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-emerald-100 text-sm font-semibold transition border border-emerald-700/80 cursor-pointer">
+          <i id="toggle-answer-icon" class="fa-solid fa-eye-slash text-amber-400"></i>
+          <span id="toggle-answer-text">ซ่อนเฉลย</span>
+        </button>
+
+        <!-- Direct PDF Download -->
+        <button id="btn-download-pdf" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-sm font-bold shadow-lg shadow-emerald-900/40 transition cursor-pointer">
+          <i class="fa-solid fa-file-arrow-down"></i>
+          <span>ดาวน์โหลดไฟล์ PDF</span>
+        </button>
+
+        <!-- Print to PDF (Vector 100%) -->
+        <button id="btn-print-pdf" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-[0.98] text-[#0b2725] text-sm font-extrabold shadow-lg shadow-amber-500/20 transition cursor-pointer">
+          <i class="fa-solid fa-print"></i>
+          <span>บันทึกเป็น PDF (คมชัด 100%)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification (No alert() used) -->
+  <div id="status-toast" class="no-print fixed bottom-5 right-5 z-50 max-w-md hidden transition-all duration-300">
+    <div class="flex items-start gap-3 px-4 py-3.5 rounded-2xl bg-[#103835] border border-amber-400/50 shadow-2xl text-amber-50">
+      <i id="toast-icon" class="fa-solid fa-circle-info text-amber-400 text-lg mt-0.5"></i>
+      <div class="flex-1 text-sm">
+        <p id="toast-title" class="font-bold text-amber-300 mb-0.5">แจ้งเตือน</p>
+        <p id="toast-message" class="text-emerald-100 leading-snug"></p>
+      </div>
+      <button id="toast-close" type="button" class="text-emerald-300 hover:text-white p-1 cursor-pointer" aria-label="Close">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Responsive Stage Wrapper -->
+  <main id="stage-wrapper" class="w-full flex-1 flex flex-col items-center justify-center p-4 sm:p-6 md:p-8">
+
+    <!-- Scaled Container -->
+    <div id="scale-container" class="relative overflow-hidden rounded-2xl ring-1 ring-emerald-700/60">
+
+      <!-- ========================================================= -->
+      <!-- A4 LANDSCAPE IDIOM QUIZ CANVAS (1280 x 905 px)            -->
+      <!-- ========================================================= -->
+      <div id="quiz-canvas">
+
+        <!-- Subtle Background Botanical & Geometric Accents (Inline SVG) -->
+        <svg style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;opacity:0.14;" viewBox="0 0 1280 905" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="1180" cy="110" r="210" stroke="#FBBF24" stroke-width="2" stroke-dasharray="10 10"></circle>
+          <circle cx="1180" cy="110" r="145" stroke="#34D399" stroke-width="1.5"></circle>
+          <circle cx="95" cy="830" r="170" stroke="#FBBF24" stroke-width="2"></circle>
+          <path d="M0 760 Q 220 690, 420 820 T 860 850" stroke="#34D399" stroke-width="2" fill="none"></path>
+        </svg>
+
+        <!-- Decorative Inner Frame -->
+        <div style="position:absolute;inset:16px;border:1.5px solid rgba(251,191,36,0.32);border-radius:20px;pointer-events:none;"></div>
+
+        <!-- TOP HEADER BAR -->
+        <div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+          <div style="display:flex;align-items:center;gap:16px;">
+            <div style="background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#0b2725;font-size:22px;font-weight:800;padding:8px 22px;border-radius:999px;box-shadow:0 6px 16px rgba(245,158,11,0.32);letter-spacing:0.5px;" contenteditable="true">
+              ข้อที่ 1
+            </div>
+            <div>
+              <p contenteditable="true" style="margin:0;font-size:14px;font-weight:700;letter-spacing:2px;color:#fcd34d;text-transform:uppercase;">
+                ENGLISH IDIOM CHALLENGE • สำนวนภาษาอังกฤษ
+              </p>
+              <h1 contenteditable="true" style="margin:2px 0 0 0;font-size:32px;font-weight:800;color:#fffbeb;line-height:1.15;">
+                Choose the Best Idiom to Complete the Dialogue
+              </h1>
+            </div>
+          </div>
+
+          <!-- Thai Idiom Parallel Badge -->
+          <div style="background:rgba(255,255,255,0.09);border:1.5px solid rgba(251,191,36,0.45);border-radius:14px;padding:10px 18px;display:flex;align-items:center;gap:10px;">
+            <i class="fa-solid fa-language" style="color:#fbbf24;font-size:20px;"></i>
+            <div>
+              <p contenteditable="true" style="margin:0;font-size:12px;font-weight:600;color:#a7f3d0;">แนวคิดเชื่อมโยง</p>
+              <p contenteditable="true" style="margin:0;font-size:16px;font-weight:700;color:#fffbeb;">ล้อกับสำนวนไทย</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAIN 2-COLUMN CONTENT GRID -->
+        <div style="position:relative;z-index:2;flex:1;display:flex;gap:28px;min-height:0;">
+
+          <!-- LEFT COLUMN: DIALOGUE & 4 CHOICES -->
+          <div style="flex:1 1 0;display:flex;flex-direction:column;gap:20px;">
+
+            <!-- Dialogue Question Card -->
+            <div style="background:#fffdf7;border-radius:22px;padding:26px 30px;box-shadow:0 14px 30px rgba(0,0,0,0.22);border-left:8px solid #f59e0b;">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+                <span style="background:#fef3c7;color:#b45309;font-size:13px;font-weight:800;padding:4px 12px;border-radius:999px;letter-spacing:0.6px;">
+                  <i class="fa-solid fa-comments" style="margin-right:6px;"></i>DIALOGUE
+                </span>
+                <span contenteditable="true" style="font-size:14px;font-weight:600;color:#64748b;">
+                  เติมสำนวนภาษาอังกฤษให้เหมาะสมกับสถานการณ์
+                </span>
+              </div>
+
+              <!-- Speaker A -->
+              <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:16px;">
+                <div style="width:42px;height:42px;border-radius:50%;background:#0f766e;color:#ffffff;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                  A
+                </div>
+                <div style="background:#f0fdfa;border:1.5px solid #ccfbf1;border-radius:4px 16px 16px 16px;padding:12px 18px;flex:1;">
+                  <p contenteditable="true" style="margin:0;font-size:21px;font-weight:600;color:#0f172a;line-height:1.45;">
+                    Why are you listening to an English podcast while jogging in the park?
+                  </p>
+                </div>
+              </div>
+
+              <!-- Speaker B -->
+              <div style="display:flex;align-items:flex-start;gap:14px;">
+                <div style="width:42px;height:42px;border-radius:50%;background:#d97706;color:#ffffff;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                  B
+                </div>
+                <div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:4px 16px 16px 16px;padding:12px 18px;flex:1;">
+                  <p contenteditable="true" style="margin:0;font-size:21px;font-weight:600;color:#0f172a;line-height:1.5;">
+                    I want to get fit and improve my listening skills at the same time — it’s like
+                    <span style="display:inline-block;border-bottom:3px dashed #d97706;color:#b45309;font-weight:800;padding:0 12px;min-width:190px;text-align:center;">
+                      ________________
+                    </span>.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 Multiple-Choice Options -->
+            <div style="background:rgba(255,253,247,0.97);border-radius:22px;padding:24px 28px;box-shadow:0 14px 30px rgba(0,0,0,0.22);flex:1;display:flex;flex-direction:column;justify-content:center;">
+              <p contenteditable="true" style="margin:0 0 14px 0;font-size:15px;font-weight:700;color:#0f766e;letter-spacing:0.6px;">
+                <i class="fa-solid fa-list-check" style="margin-right:8px;color:#f59e0b;"></i>ตัวเลือก (คลิกเพื่อลองตอบคำถามได้)
+              </p>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                <!-- Choice 1 (Correct) -->
+                <div class="choice-card" data-choice="1" data-correct="true">
+                  <div style="width:38px;height:38px;border-radius:12px;background:#0d3b38;color:#fbbf24;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    1
+                  </div>
+                  <p contenteditable="true" style="margin:0;font-size:20px;font-weight:700;color:#0f172a;line-height:1.3;">
+                    killing two birds with one stone
+                  </p>
+                </div>
+
+                <!-- Choice 2 -->
+                <div class="choice-card" data-choice="2" data-correct="false">
+                  <div style="width:38px;height:38px;border-radius:12px;background:#0d3b38;color:#fbbf24;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    2
+                  </div>
+                  <p contenteditable="true" style="margin:0;font-size:20px;font-weight:700;color:#0f172a;line-height:1.3;">
+                    crying over spilled milk
+                  </p>
+                </div>
+
+                <!-- Choice 3 -->
+                <div class="choice-card" data-choice="3" data-correct="false">
+                  <div style="width:38px;height:38px;border-radius:12px;background:#0d3b38;color:#fbbf24;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    3
+                  </div>
+                  <p contenteditable="true" style="margin:0;font-size:20px;font-weight:700;color:#0f172a;line-height:1.3;">
+                    letting the cat out of the bag
+                  </p>
+                </div>
+
+                <!-- Choice 4 -->
+                <div class="choice-card" data-choice="4" data-correct="false">
+                  <div style="width:38px;height:38px;border-radius:12px;background:#0d3b38;color:#fbbf24;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    4
+                  </div>
+                  <p contenteditable="true" style="margin:0;font-size:20px;font-weight:700;color:#0f172a;line-height:1.3;">
+                    burning the midnight oil
+                  </p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- RIGHT COLUMN: THEME ILLUSTRATION + ANSWER & EXPLANATION -->
+          <div style="flex:0 0 430px;display:flex;flex-direction:column;gap:20px;">
+
+            <!-- Theme Illustration Card (Custom Vector SVG matching "Kill Two Birds With One Stone") -->
+            <div style="background:linear-gradient(160deg,#134e4a 0%,#0f3d3a 100%);border:2px solid rgba(251,191,36,0.45);border-radius:22px;padding:18px 20px 14px 20px;box-shadow:0 14px 28px rgba(0,0,0,0.25);text-align:center;">
+              <svg viewBox="0 0 380 185" width="100%" height="185" xmlns="http://www.w3.org/2000/svg" aria-label="Illustration of two birds perched on a branch with a golden stone arc">
+                <!-- Soft Sun Halo -->
+                <circle cx="190" cy="86" r="68" fill="#FBBF24" opacity="0.16"></circle>
+                <circle cx="190" cy="86" r="46" fill="#FBBF24" opacity="0.22"></circle>
+
+                <!-- Sparkles -->
+                <circle cx="62" cy="40" r="3.5" fill="#FDE68A"></circle>
+                <circle cx="322" cy="36" r="4" fill="#FDE68A"></circle>
+                <circle cx="342" cy="82" r="2.5" fill="#6EE7B7"></circle>
+                <circle cx="44" cy="96" r="2.5" fill="#6EE7B7"></circle>
+
+                <!-- Graceful Tree Branch -->
+                <path d="M26 146 Q 130 124, 210 132 T 356 112" stroke="#D97706" stroke-width="6" stroke-linecap="round" fill="none"></path>
+                <!-- Leaves -->
+                <path d="M58 140 C 44 126, 62 114, 74 134 Z" fill="#34D399"></path>
+                <path d="M312 120 C 318 100, 338 104, 326 122 Z" fill="#34D399"></path>
+                <path d="M204 132 C 194 148, 216 154, 218 134 Z" fill="#10B981"></path>
+
+                <!-- Bird 1 (Left - Golden Amber) -->
+                <g transform="translate(96, 68)">
+                  <!-- Tail -->
+                  <path d="M8 46 L-14 58 L-6 36 Z" fill="#D97706"></path>
+                  <!-- Body -->
+                  <ellipse cx="28" cy="38" rx="26" ry="20" fill="#FBBF24"></ellipse>
+                  <!-- Wing -->
+                  <path d="M16 32 Q 30 22, 42 36 Q 28 46, 16 32 Z" fill="#F59E0B"></path>
+                  <!-- Head -->
+                  <circle cx="46" cy="22" r="14" fill="#FCD34D"></circle>
+                  <!-- Eye -->
+                  <circle cx="51" cy="20" r="2.6" fill="#0F172A"></circle>
+                  <circle cx="52" cy="19" r="0.9" fill="#FFFFFF"></circle>
+                  <!-- Beak -->
+                  <path d="M59 20 L70 24 L59 28 Z" fill="#EA580C"></path>
+                  <!-- Legs -->
+                  <line x1="24" y1="56" x2="22" y2="66" stroke="#FDE68A" stroke-width="2.5" stroke-linecap="round"></line>
+                  <line x1="34" y1="56" x2="36" y2="66" stroke="#FDE68A" stroke-width="2.5" stroke-linecap="round"></line>
+                </g>
+
+                <!-- Bird 2 (Right - Soft Teal/Mint) -->
+                <g transform="translate(216, 60)">
+                  <!-- Tail -->
+                  <path d="M46 46 L68 58 L60 36 Z" fill="#059669"></path>
+                  <!-- Body -->
+                  <ellipse cx="26" cy="38" rx="26" ry="20" fill="#34D399"></ellipse>
+                  <!-- Wing -->
+                  <path d="M12 36 Q 24 22, 38 32 Q 26 46, 12 36 Z" fill="#10B981"></path>
+                  <!-- Head -->
+                  <circle cx="8" cy="22" r="14" fill="#6EE7B7"></circle>
+                  <!-- Eye -->
+                  <circle cx="3" cy="20" r="2.6" fill="#0F172A"></circle>
+                  <circle cx="2" cy="19" r="0.9" fill="#FFFFFF"></circle>
+                  <!-- Beak -->
+                  <path d="M-5 20 L-16 24 L-5 28 Z" fill="#F59E0B"></path>
+                  <!-- Legs -->
+                  <line x1="20" y1="56" x2="18" y2="66" stroke="#A7F3D0" stroke-width="2.5" stroke-linecap="round"></line>
+                  <line x1="30" y1="56" x2="32" y2="66" stroke="#A7F3D0" stroke-width="2.5" stroke-linecap="round"></line>
+                </g>
+
+                <!-- Symbolic Dotted Arc + Single Golden Stone / Star -->
+                <path d="M72 168 Q 190 12, 308 164" stroke="#FDE68A" stroke-width="2.2" stroke-dasharray="6 6" fill="none" opacity="0.85"></path>
+                <g transform="translate(190, 26)">
+                  <circle cx="0" cy="0" r="13" fill="#F59E0B" stroke="#FFFBEB" stroke-width="2.5"></circle>
+                  <text x="0" y="5" text-anchor="middle" fill="#0B2725" font-size="13" font-weight="800" font-family="Sarabun, sans-serif">2x</text>
+                </g>
+              </svg>
+
+              <p contenteditable="true" style="margin:4px 0 0 0;font-size:15px;font-weight:700;color:#fde68a;letter-spacing:0.4px;">
+                <i class="fa-solid fa-sparkles" style="margin-right:6px;"></i>1 Action = 2 Great Results!
+              </p>
+            </div>
+
+            <!-- Answer & Explanation Card (Can be hidden/shown via top button) -->
+            <div id="answer-panel" style="position:relative;flex:1;background:#fffdf7;border-radius:22px;padding:24px 26px;box-shadow:0 14px 30px rgba(0,0,0,0.22);border-top:6px solid #10b981;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;">
+
+              <!-- Blur Overlay when Answer is Hidden -->
+              <div id="answer-mask" style="display:none;position:absolute;inset:0;background:rgba(13,59,56,0.92);z-index:10;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;">
+                <div style="width:56px;height:56px;border-radius:50%;background:rgba(251,191,36,0.2);border:2px solid #fbbf24;display:flex;align-items:center;justify-content:center;color:#fbbf24;font-size:24px;">
+                  <i class="fa-solid fa-lock"></i>
+                </div>
+                <p style="margin:0;font-size:20px;font-weight:800;color:#fffbeb;">ซ่อนเฉลยไว้สำหรับทายคำถาม</p>
+                <p style="margin:0;font-size:14px;color:#a7f3d0;">กดปุ่ม "แสดงเฉลย" ด้านบน หรือคลิกที่ตัวเลือกเพื่อตรวจคำตอบ</p>
+              </div>
+
+              <!-- Actual Answer Content -->
+              <div id="answer-panel-content" style="display:flex;flex-direction:column;gap:14px;">
+                <!-- Answer Pill -->
+                <div style="background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:14px;padding:12px 16px;">
+                  <p style="margin:0 0 4px 0;font-size:13px;font-weight:800;color:#047857;letter-spacing:0.6px;">
+                    <i class="fa-solid fa-circle-check" style="margin-right:6px;"></i>เฉลย (ANSWER)
+                  </p>
+                  <p contenteditable="true" style="margin:0;font-size:20px;font-weight:800;color:#064e3b;">
+                    1. killing two birds with one stone
+                  </p>
+                </div>
+
+                <!-- Explanation -->
+                <div>
+                  <p style="margin:0 0 6px 0;font-size:15px;font-weight:800;color:#0f766e;">
+                    <i class="fa-solid fa-book-open" style="margin-right:6px;color:#f59e0b;"></i>คำอธิบาย (Explanation)
+                  </p>
+                  <p contenteditable="true" style="margin:0 0 10px 0;font-size:16.5px;font-weight:500;color:#1e293b;line-height:1.55;">
+                    แปลตรงตัวว่า <strong>"ฆ่านกสองตัวด้วยหินก้อนเดียว"</strong> ซึ่งตรงกับสำนวนไทยว่า
+                    <strong style="color:#b45309;background:#fef3c7;padding:1px 6px;border-radius:6px;">"ยิงปืนนัดเดียวได้นกสองตัว"</strong>
+                    หมายถึง ทำสิ่งเดียวแต่ได้ประโยชน์ถึงสองอย่างพร้อมกัน (วิ่งออกกำลังกายไปด้วย ฝึกฟังภาษาอังกฤษไปด้วย)
+                  </p>
+                </div>
+
+                <!-- Mini Distractor Glossary -->
+                <div style="border-top:1px dashed #cbd5e1;padding-top:10px;">
+                  <p contenteditable="true" style="margin:0;font-size:13.5px;font-weight:500;color:#475569;line-height:1.5;">
+                    <strong style="color:#0f172a;">ความหมายตัวเลือกอื่น :</strong>
+                    (2) เสียดายเรื่องที่ผ่านไปแล้ว • (3) เผลอเปิดเผยความลับ • (4) ทำงาน/อ่านหนังสือดึกดื่น
+                  </p>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- BOTTOM CREDIT FOOTER -->
+        <div style="position:relative;z-index:2;margin-top:18px;display:flex;align-items:center;justify-content:space-between;padding:0 4px;">
+          <p contenteditable="true" style="margin:0;font-size:14px;font-weight:600;color:#a7f3d0;">
+            <i class="fa-solid fa-graduation-cap" style="color:#fbbf24;margin-right:6px;"></i>English Idioms &amp; Thai Equivalents
+          </p>
+          <p contenteditable="true" style="margin:0;font-size:15px;font-weight:700;color:#fffbeb;letter-spacing:0.3px;">
+            Pharadorn Sukjanthuek No.6 M.5/4
+          </p>
+        </div>
+
+      </div>
+      <!-- ========================================================= -->
+
+    </div>
+
+    <!-- Helpful Tip -->
+    <div class="no-print mt-5 max-w-3xl w-full rounded-2xl bg-[#0f2b29] border border-emerald-800/80 px-5 py-3.5 text-xs sm:text-sm text-emerald-100/90 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+      <i class="fa-solid fa-lightbulb text-amber-400 text-base shrink-0 mt-0.5 sm:mt-0"></i>
+      <p class="leading-relaxed">
+        <strong class="text-amber-50">เคล็ดลับการใช้งาน :</strong>
+        สามารถกดปุ่ม <span class="text-amber-300 font-semibold">ซ่อนเฉลย</span> เพื่อใช้เปิดถามเพื่อนในห้องก่อนได้ หรือคลิกแก้ไขข้อความและชื่อด้านล่างได้ทันที และกด <span class="text-emerald-300 font-semibold">ดาวน์โหลดไฟล์ PDF</span> เพื่อบันทึกเป็นขนาด A4 แนวนอนเต็มแผ่นครับ
+      </p>
+    </div>
+
+  </main>
+
+  <script>
+    /**
+     * Responsive Viewport Scaling for 1280x905 (A4 Landscape)
+     */
+    const CANVAS_WIDTH = 1280;
+    const CANVAS_HEIGHT = 905;
+    const quizCanvas = document.getElementById('quiz-canvas');
+    const scaleContainer = document.getElementById('scale-container');
+    const stageWrapper = document.getElementById('stage-wrapper');
+
+    function fitCanvasToViewport() {
+      if (!quizCanvas || !scaleContainer || !stageWrapper) return;
+      const style = window.getComputedStyle(stageWrapper);
+      const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const availableWidth = Math.max(300, stageWrapper.clientWidth - padX);
+      const scale = Math.min(1, availableWidth / CANVAS_WIDTH);
+
+      quizCanvas.style.transform = `scale(${scale})`;
+      scaleContainer.style.width = `${Math.round(CANVAS_WIDTH * scale)}px`;
+      scaleContainer.style.height = `${Math.round(CANVAS_HEIGHT * scale)}px`;
+    }
+
+    window.addEventListener('resize', fitCanvasToViewport);
+    window.addEventListener('load', fitCanvasToViewport);
+    fitCanvasToViewport();
+
+    /**
+     * Toast Notification System (Replaces alert())
+     */
+    const toastEl = document.getElementById('status-toast');
+    const toastTitle = document.getElementById('toast-title');
+    const toastMessage = document.getElementById('toast-message');
+    const toastIcon = document.getElementById('toast-icon');
+    const toastClose = document.getElementById('toast-close');
+    let toastTimer = null;
+
+    function showToast(title, message, iconClass = 'fa-circle-info', duration = 3500) {
+      if (!toastEl) return;
+      toastTitle.textContent = title;
+      toastMessage.textContent = message;
+      toastIcon.className = `fa-solid ${iconClass} text-amber-400 text-lg mt-0.5`;
+      toastEl.classList.remove('hidden');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      if (duration > 0) {
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('hidden');
+        }, duration);
+      }
+    }
+
+    if (toastClose) {
+      toastClose.addEventListener('click', () => {
+        toastEl.classList.add('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+      });
+    }
+
+    /**
+     * Toggle Answer Panel Visibility (Useful for live classroom presentation)
+     */
+    const btnToggleAnswer = document.getElementById('btn-toggle-answer');
+    const toggleIcon = document.getElementById('toggle-answer-icon');
+    const toggleText = document.getElementById('toggle-answer-text');
+    let isAnswerHidden = false;
+
+    function setAnswerVisibility(hidden) {
+      isAnswerHidden = hidden;
+      if (hidden) {
+        quizCanvas.classList.add('answer-hidden');
+        toggleIcon.className = 'fa-solid fa-eye text-amber-400';
+        toggleText.textContent = 'แสดงเฉลย';
+      } else {
+        quizCanvas.classList.remove('answer-hidden');
+        toggleIcon.className = 'fa-solid fa-eye-slash text-amber-400';
+        toggleText.textContent = 'ซ่อนเฉลย';
+      }
+    }
+
+    if (btnToggleAnswer) {
+      btnToggleAnswer.addEventListener('click', () => {
+        setAnswerVisibility(!isAnswerHidden);
+      });
+    }
+
+    /**
+     * Interactive Choice Selection (Click card area outside text editing to test answer)
+     */
+    const choiceCards = document.querySelectorAll('.choice-card');
+    choiceCards.forEach((card) => {
+      card.addEventListener('click', (e) => {
+        // Don't trigger quiz check if user is actively editing text inside <p>
+        if (document.activeElement && document.activeElement.getAttribute('contenteditable') === 'true' && e.target === document.activeElement) {
+          return;
+        }
+        choiceCards.forEach((c) => c.classList.remove('is-correct', 'is-wrong'));
+
+        const isCorrect = card.getAttribute('data-correct') === 'true';
+        if (isCorrect) {
+          card.classList.add('is-correct');
+          setAnswerVisibility(false);
+          showToast(
+            'ถูกต้องครับ! 🎉',
+            'killing two birds with one stone = ยิงปืนนัดเดียวได้นกสองตัว',
+            'fa-circle-check',
+            4000
+          );
+        } else {
+          card.classList.add('is-wrong');
+          showToast(
+            'ยังไม่ใช่นะครับ ลองใหม่อีกครั้ง!',
+            'คำใบ้: ทำอย่างเดียวแต่ได้ประโยชน์ถึง 2 อย่างพร้อมกัน',
+            'fa-circle-xmark',
+            3500
+          );
+        }
+      });
+    });
+
+    /**
+     * Method 2: Native Vector Print to PDF
+     */
+    const btnPrintPdf = document.getElementById('btn-print-pdf');
+    if (btnPrintPdf) {
+      btnPrintPdf.addEventListener('click', () => {
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+        window.print();
+      });
+    }
+
+    /**
+     * Method 1: Direct .PDF File Download (A4 Landscape 297x210mm)
+     */
+    const btnDownloadPdf = document.getElementById('btn-download-pdf');
+    if (btnDownloadPdf) {
+      btnDownloadPdf.addEventListener('click', async () => {
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+
+        const originalHtml = btnDownloadPdf.innerHTML;
+        btnDownloadPdf.disabled = true;
+        btnDownloadPdf.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>กำลังสร้าง PDF...</span>';
+
+        showToast(
+          'กำลังสร้างไฟล์ PDF ขนาด A4...',
+          'กรุณารอสักครู่ ระบบกำลังแปลงแคนวาสความละเอียดสูงครับ',
+          'fa-spinner fa-spin',
+          0
+        );
+
+        const prevTransform = quizCanvas.style.transform;
+        const prevW = scaleContainer.style.width;
+        const prevH = scaleContainer.style.height;
+
+        try {
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
+
+          quizCanvas.style.transform = 'scale(1)';
+          scaleContainer.style.width = `${CANVAS_WIDTH}px`;
+          scaleContainer.style.height = `${CANVAS_HEIGHT}px`;
+
+          const canvas = await window.html2canvas(quizCanvas, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#0d3b38',
+            width: CANVAS_WIDTH,
+            height: CANVAS_HEIGHT,
+            windowWidth: CANVAS_WIDTH,
+            windowHeight: CANVAS_HEIGHT,
+            scrollX: 0,
+            scrollY: 0
+          });
+
+          const imgData = canvas.toDataURL('image/png', 1.0);
+          const { jsPDF } = window.jspdf;
+
+          const pdf = new jsPDF({
+            orientation: 'landscape',
+            unit: 'mm',
+            format: 'a4'
+          });
+
+          pdf.addImage(imgData, 'PNG', 0, 0, 297, 210, undefined, 'FAST');
+          pdf.save('English-Idiom-Quiz-A4.pdf');
+
+          showToast(
+            'ดาวน์โหลดไฟล์ PDF สำเร็จ!',
+            'บันทึกไฟล์ English-Idiom-Quiz-A4.pdf เรียบร้อยแล้วครับ',
+            'fa-circle-check',
+            4500
+          );
+        } catch (err) {
+          console.error('PDF export error:', err);
+          showToast(
+            'เกิดข้อผิดพลาดในการสร้าง PDF',
+            'สามารถใช้ปุ่ม "บันทึกเป็น PDF (คมชัด 100%)" แทนได้ทันทีครับ',
+            'fa-triangle-exclamation',
+            6000
+          );
+        } finally {
+          quizCanvas.style.transform = prevTransform;
+          scaleContainer.style.width = prevW;
+          scaleContainer.style.height = prevH;
+          fitCanvasToViewport();
+
+          btnDownloadPdf.disabled = false;
+          btnDownloadPdf.innerHTML = originalHtml;
+        }
+      });
+    }
+  </script>
+</body>
+</html>
