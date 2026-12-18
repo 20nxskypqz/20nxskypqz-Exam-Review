@@ -102,6 +102,17 @@
       display: flex !important;
     }
 
+    /* Clean Layering & Shadow Removal during PDF Export (Prevents html2canvas shadow overlap) */
+    #quiz-canvas.is-exporting,
+    #quiz-canvas.is-exporting * {
+      box-shadow: none !important;
+      text-shadow: none !important;
+    }
+    #quiz-canvas.is-exporting.answer-hidden #answer-panel-content {
+      filter: none !important;
+      visibility: hidden !important;
+    }
+
     /* True A4 Landscape Print Rules */
     @page {
       size: A4 landscape;
@@ -113,6 +124,8 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
         color-adjust: exact !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
       }
 
       html, body {
@@ -182,6 +195,19 @@
 
       <!-- Action Buttons -->
       <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Question Switcher (3 Idiom Questions) -->
+        <div class="inline-flex items-center p-1 rounded-xl bg-[#071413] border border-emerald-800/80" role="tablist" aria-label="เลือกข้อโจทย์">
+          <button type="button" data-q-index="0" class="q-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-amber-400 text-[#0b2725]">
+            ข้อ 1
+          </button>
+          <button type="button" data-q-index="1" class="q-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-emerald-200 hover:text-white">
+            ข้อ 2
+          </button>
+          <button type="button" data-q-index="2" class="q-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-emerald-200 hover:text-white">
+            ข้อ 3
+          </button>
+        </div>
+
         <!-- Toggle Answer Visibility -->
         <button id="btn-toggle-answer" type="button" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-emerald-100 text-sm font-semibold transition border border-emerald-700/80 cursor-pointer">
           <i id="toggle-answer-icon" class="fa-solid fa-eye-slash text-amber-400"></i>
@@ -229,7 +255,7 @@
       <div id="quiz-canvas">
 
         <!-- Subtle Background Botanical & Geometric Accents (Inline SVG) -->
-        <svg style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;opacity:0.14;" viewBox="0 0 1280 905" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <svg style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0.14;" viewBox="0 0 1280 905" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <circle cx="1180" cy="110" r="210" stroke="#FBBF24" stroke-width="2" stroke-dasharray="10 10"></circle>
           <circle cx="1180" cy="110" r="145" stroke="#34D399" stroke-width="1.5"></circle>
           <circle cx="95" cy="830" r="170" stroke="#FBBF24" stroke-width="2"></circle>
@@ -237,12 +263,12 @@
         </svg>
 
         <!-- Decorative Inner Frame -->
-        <div style="position:absolute;inset:16px;border:1.5px solid rgba(251,191,36,0.32);border-radius:20px;pointer-events:none;"></div>
+        <div style="position:absolute;top:16px;right:16px;bottom:16px;left:16px;z-index:0;border:1.5px solid rgba(251,191,36,0.32);border-radius:20px;pointer-events:none;"></div>
 
         <!-- TOP HEADER BAR -->
         <div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
           <div style="display:flex;align-items:center;gap:16px;">
-            <div style="background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#0b2725;font-size:22px;font-weight:800;padding:8px 22px;border-radius:999px;box-shadow:0 6px 16px rgba(245,158,11,0.32);letter-spacing:0.5px;" contenteditable="true">
+            <div id="q-badge" style="background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#0b2725;font-size:22px;font-weight:800;padding:8px 22px;border-radius:999px;box-shadow:0 4px 10px rgba(245,158,11,0.25);letter-spacing:0.5px;" contenteditable="true">
               ข้อที่ 1
             </div>
             <div>
@@ -269,10 +295,10 @@
         <div style="position:relative;z-index:2;flex:1;display:flex;gap:28px;min-height:0;">
 
           <!-- LEFT COLUMN: DIALOGUE & 4 CHOICES -->
-          <div style="flex:1 1 0;display:flex;flex-direction:column;gap:20px;">
+          <div style="flex:1 1 0;display:flex;flex-direction:column;gap:20px;position:relative;z-index:2;">
 
             <!-- Dialogue Question Card -->
-            <div style="background:#fffdf7;border-radius:22px;padding:26px 30px;box-shadow:0 14px 30px rgba(0,0,0,0.22);border-left:8px solid #f59e0b;">
+            <div style="position:relative;z-index:2;background:#fffdf7;border-radius:22px;padding:26px 30px;box-shadow:0 4px 12px rgba(0,0,0,0.14);border-left:8px solid #f59e0b;">
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
                 <span style="background:#fef3c7;color:#b45309;font-size:13px;font-weight:800;padding:4px 12px;border-radius:999px;letter-spacing:0.6px;">
                   <i class="fa-solid fa-comments" style="margin-right:6px;"></i>DIALOGUE
@@ -288,7 +314,7 @@
                   A
                 </div>
                 <div style="background:#f0fdfa;border:1.5px solid #ccfbf1;border-radius:4px 16px 16px 16px;padding:12px 18px;flex:1;">
-                  <p contenteditable="true" style="margin:0;font-size:21px;font-weight:600;color:#0f172a;line-height:1.45;">
+                  <p id="q-speaker-a" contenteditable="true" style="margin:0;font-size:21px;font-weight:600;color:#0f172a;line-height:1.45;">
                     Why are you listening to an English podcast while jogging in the park?
                   </p>
                 </div>
@@ -300,7 +326,7 @@
                   B
                 </div>
                 <div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:4px 16px 16px 16px;padding:12px 18px;flex:1;">
-                  <p contenteditable="true" style="margin:0;font-size:21px;font-weight:600;color:#0f172a;line-height:1.5;">
+                  <p id="q-speaker-b" contenteditable="true" style="margin:0;font-size:21px;font-weight:600;color:#0f172a;line-height:1.5;">
                     I want to get fit and improve my listening skills at the same time — it’s like
                     <span style="display:inline-block;border-bottom:3px dashed #d97706;color:#b45309;font-weight:800;padding:0 12px;min-width:190px;text-align:center;">
                       &nbsp;
@@ -311,134 +337,31 @@
             </div>
 
             <!-- 4 Multiple-Choice Options -->
-            <div style="background:rgba(255,253,247,0.97);border-radius:22px;padding:24px 28px;box-shadow:0 14px 30px rgba(0,0,0,0.22);flex:1;display:flex;flex-direction:column;justify-content:center;">
+            <div style="position:relative;z-index:2;background:#fffdf7;border-radius:22px;padding:24px 28px;box-shadow:0 4px 12px rgba(0,0,0,0.14);flex:1;display:flex;flex-direction:column;justify-content:center;">
               <p contenteditable="true" style="margin:0 0 14px 0;font-size:15px;font-weight:700;color:#0f766e;letter-spacing:0.6px;">
                 <i class="fa-solid fa-list-check" style="margin-right:8px;color:#f59e0b;"></i>ตัวเลือก (คลิกเพื่อลองตอบคำถามได้)
               </p>
 
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
-                <!-- Choice 1 (Correct) -->
-                <div class="choice-card" data-choice="1" data-correct="true">
-                  <div style="width:38px;height:38px;border-radius:12px;background:#0d3b38;color:#fbbf24;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                    1
-                  </div>
-                  <p contenteditable="true" style="margin:0;font-size:20px;font-weight:700;color:#0f172a;line-height:1.3;">
-                    killing two birds with one stone
-                  </p>
-                </div>
-
-                <!-- Choice 2 -->
-                <div class="choice-card" data-choice="2" data-correct="false">
-                  <div style="width:38px;height:38px;border-radius:12px;background:#0d3b38;color:#fbbf24;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                    2
-                  </div>
-                  <p contenteditable="true" style="margin:0;font-size:20px;font-weight:700;color:#0f172a;line-height:1.3;">
-                    crying over spilled milk
-                  </p>
-                </div>
-
-                <!-- Choice 3 -->
-                <div class="choice-card" data-choice="3" data-correct="false">
-                  <div style="width:38px;height:38px;border-radius:12px;background:#0d3b38;color:#fbbf24;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                    3
-                  </div>
-                  <p contenteditable="true" style="margin:0;font-size:20px;font-weight:700;color:#0f172a;line-height:1.3;">
-                    letting the cat out of the bag
-                  </p>
-                </div>
-
-                <!-- Choice 4 -->
-                <div class="choice-card" data-choice="4" data-correct="false">
-                  <div style="width:38px;height:38px;border-radius:12px;background:#0d3b38;color:#fbbf24;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                    4
-                  </div>
-                  <p contenteditable="true" style="margin:0;font-size:20px;font-weight:700;color:#0f172a;line-height:1.3;">
-                    burning the midnight oil
-                  </p>
-                </div>
+              <div id="q-choices-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                <!-- Choice cards populated dynamically -->
               </div>
             </div>
 
           </div>
 
           <!-- RIGHT COLUMN: THEME ILLUSTRATION + ANSWER & EXPLANATION -->
-          <div style="flex:0 0 430px;display:flex;flex-direction:column;gap:20px;">
+          <div style="flex:0 0 430px;display:flex;flex-direction:column;gap:20px;position:relative;z-index:2;">
 
-            <!-- Theme Illustration Card (Custom Vector SVG matching "Kill Two Birds With One Stone") -->
-            <div style="background:linear-gradient(160deg,#134e4a 0%,#0f3d3a 100%);border:2px solid rgba(251,191,36,0.45);border-radius:22px;padding:18px 20px 14px 20px;box-shadow:0 14px 28px rgba(0,0,0,0.25);text-align:center;">
-              <svg viewBox="0 0 380 185" width="100%" height="185" xmlns="http://www.w3.org/2000/svg" aria-label="Illustration of two birds perched on a branch with a golden stone arc">
-                <!-- Soft Sun Halo -->
-                <circle cx="190" cy="86" r="68" fill="#FBBF24" opacity="0.16"></circle>
-                <circle cx="190" cy="86" r="46" fill="#FBBF24" opacity="0.22"></circle>
-
-                <!-- Sparkles -->
-                <circle cx="62" cy="40" r="3.5" fill="#FDE68A"></circle>
-                <circle cx="322" cy="36" r="4" fill="#FDE68A"></circle>
-                <circle cx="342" cy="82" r="2.5" fill="#6EE7B7"></circle>
-                <circle cx="44" cy="96" r="2.5" fill="#6EE7B7"></circle>
-
-                <!-- Graceful Tree Branch -->
-                <path d="M26 146 Q 130 124, 210 132 T 356 112" stroke="#D97706" stroke-width="6" stroke-linecap="round" fill="none"></path>
-                <!-- Leaves -->
-                <path d="M58 140 C 44 126, 62 114, 74 134 Z" fill="#34D399"></path>
-                <path d="M312 120 C 318 100, 338 104, 326 122 Z" fill="#34D399"></path>
-                <path d="M204 132 C 194 148, 216 154, 218 134 Z" fill="#10B981"></path>
-
-                <!-- Bird 1 (Left - Golden Amber) -->
-                <g transform="translate(96, 68)">
-                  <!-- Tail -->
-                  <path d="M8 46 L-14 58 L-6 36 Z" fill="#D97706"></path>
-                  <!-- Body -->
-                  <ellipse cx="28" cy="38" rx="26" ry="20" fill="#FBBF24"></ellipse>
-                  <!-- Wing -->
-                  <path d="M16 32 Q 30 22, 42 36 Q 28 46, 16 32 Z" fill="#F59E0B"></path>
-                  <!-- Head -->
-                  <circle cx="46" cy="22" r="14" fill="#FCD34D"></circle>
-                  <!-- Eye -->
-                  <circle cx="51" cy="20" r="2.6" fill="#0F172A"></circle>
-                  <circle cx="52" cy="19" r="0.9" fill="#FFFFFF"></circle>
-                  <!-- Beak -->
-                  <path d="M59 20 L70 24 L59 28 Z" fill="#EA580C"></path>
-                  <!-- Legs -->
-                  <line x1="24" y1="56" x2="22" y2="66" stroke="#FDE68A" stroke-width="2.5" stroke-linecap="round"></line>
-                  <line x1="34" y1="56" x2="36" y2="66" stroke="#FDE68A" stroke-width="2.5" stroke-linecap="round"></line>
-                </g>
-
-                <!-- Bird 2 (Right - Soft Teal/Mint) -->
-                <g transform="translate(216, 60)">
-                  <!-- Tail -->
-                  <path d="M46 46 L68 58 L60 36 Z" fill="#059669"></path>
-                  <!-- Body -->
-                  <ellipse cx="26" cy="38" rx="26" ry="20" fill="#34D399"></ellipse>
-                  <!-- Wing -->
-                  <path d="M12 36 Q 24 22, 38 32 Q 26 46, 12 36 Z" fill="#10B981"></path>
-                  <!-- Head -->
-                  <circle cx="8" cy="22" r="14" fill="#6EE7B7"></circle>
-                  <!-- Eye -->
-                  <circle cx="3" cy="20" r="2.6" fill="#0F172A"></circle>
-                  <circle cx="2" cy="19" r="0.9" fill="#FFFFFF"></circle>
-                  <!-- Beak -->
-                  <path d="M-5 20 L-16 24 L-5 28 Z" fill="#F59E0B"></path>
-                  <!-- Legs -->
-                  <line x1="20" y1="56" x2="18" y2="66" stroke="#A7F3D0" stroke-width="2.5" stroke-linecap="round"></line>
-                  <line x1="30" y1="56" x2="32" y2="66" stroke="#A7F3D0" stroke-width="2.5" stroke-linecap="round"></line>
-                </g>
-
-                <!-- Symbolic Dotted Arc + Single Golden Stone / Star -->
-                <path d="M72 168 Q 190 12, 308 164" stroke="#FDE68A" stroke-width="2.2" stroke-dasharray="6 6" fill="none" opacity="0.85"></path>
-                <g transform="translate(190, 26)">
-                  <circle cx="0" cy="0" r="13" fill="#F59E0B" stroke="#FFFBEB" stroke-width="2.5"></circle>
-                  <text x="0" y="5" text-anchor="middle" fill="#0B2725" font-size="13" font-weight="800" font-family="Sarabun, sans-serif">2x</text>
-                </g>
-              </svg>
-
-              <p contenteditable="true" style="margin:4px 0 0 0;font-size:15px;font-weight:700;color:#fde68a;letter-spacing:0.4px;">
+            <!-- Theme Illustration Card -->
+            <div style="position:relative;z-index:2;background:linear-gradient(160deg,#134e4a 0%,#0f3d3a 100%);border:2px solid rgba(251,191,36,0.45);border-radius:22px;padding:18px 20px 14px 20px;box-shadow:0 4px 12px rgba(0,0,0,0.16);text-align:center;">
+              <div id="q-illustration"></div>
+              <p id="q-tagline" contenteditable="true" style="margin:4px 0 0 0;font-size:15px;font-weight:700;color:#fde68a;letter-spacing:0.4px;">
                 <i class="fa-solid fa-sparkles" style="margin-right:6px;"></i>1 Action = 2 Great Results!
               </p>
             </div>
 
             <!-- Answer & Explanation Card (Can be hidden/shown via top button) -->
-            <div id="answer-panel" style="position:relative;flex:1;background:#fffdf7;border-radius:22px;padding:24px 26px;box-shadow:0 14px 30px rgba(0,0,0,0.22);border-top:6px solid #10b981;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;">
+            <div id="answer-panel" style="position:relative;z-index:2;flex:1;background:#fffdf7;border-radius:22px;padding:24px 26px;box-shadow:0 4px 12px rgba(0,0,0,0.14);border-top:6px solid #10b981;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;">
 
               <!-- Blur Overlay when Answer is Hidden -->
               <div id="answer-mask" style="display:none;position:absolute;inset:0;background:rgba(13,59,56,0.92);z-index:10;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;">
@@ -455,7 +378,7 @@
                   <p style="margin:0 0 4px 0;font-size:13px;font-weight:800;color:#047857;letter-spacing:0.6px;">
                     <i class="fa-solid fa-circle-check" style="margin-right:6px;"></i>เฉลย (ANSWER)
                   </p>
-                  <p contenteditable="true" style="margin:0;font-size:20px;font-weight:800;color:#064e3b;">
+                  <p id="q-answer-text" contenteditable="true" style="margin:0;font-size:20px;font-weight:800;color:#064e3b;">
                     1. killing two birds with one stone
                   </p>
                 </div>
@@ -465,7 +388,7 @@
                   <p style="margin:0 0 6px 0;font-size:15px;font-weight:800;color:#0f766e;">
                     <i class="fa-solid fa-book-open" style="margin-right:6px;color:#f59e0b;"></i>คำอธิบาย (Explanation)
                   </p>
-                  <p contenteditable="true" style="margin:0 0 10px 0;font-size:16.5px;font-weight:500;color:#1e293b;line-height:1.55;">
+                  <p id="q-explanation-text" contenteditable="true" style="margin:0 0 10px 0;font-size:16.5px;font-weight:500;color:#1e293b;line-height:1.55;">
                     แปลตรงตัวว่า <strong>“ฆ่านกสองตัวด้วยหินก้อนเดียว”</strong> ซึ่งตรงกับสำนวนไทยว่า
                     <strong style="color:#b45309;background:#fef3c7;padding:1px 6px;border-radius:6px;">“ยิงปืนนัดเดียวได้นกสองตัว”</strong>
                     หมายถึง ทำสิ่งเดียวแต่ได้ประโยชน์ถึงสองอย่างพร้อมกัน (วิ่งออกกำลังกายไปด้วย ฝึกฟังภาษาอังกฤษไปด้วย)
@@ -474,7 +397,7 @@
 
                 <!-- Mini Distractor Glossary -->
                 <div style="border-top:1px dashed #cbd5e1;padding-top:10px;">
-                  <p contenteditable="true" style="margin:0;font-size:13.5px;font-weight:500;color:#475569;line-height:1.5;">
+                  <p id="q-glossary-text" contenteditable="true" style="margin:0;font-size:13.5px;font-weight:500;color:#475569;line-height:1.5;">
                     <strong style="color:#0f172a;">ความหมายตัวเลือกอื่น :</strong>
                     (2) เสียดายเรื่องที่ผ่านไปแล้ว • (3) เผลอเปิดเผยความลับ • (4) ทำงาน/อ่านหนังสือดึกดื่น
                   </p>
@@ -507,7 +430,7 @@
       <i class="fa-solid fa-lightbulb text-amber-400 text-base shrink-0 mt-0.5 sm:mt-0"></i>
       <p class="leading-relaxed">
         <strong class="text-amber-50">เคล็ดลับการใช้งาน :</strong>
-        สามารถกดปุ่ม <span class="text-amber-300 font-semibold">ซ่อนเฉลย</span> เพื่อใช้เปิดถามเพื่อนในห้องก่อนได้ หรือคลิกแก้ไขข้อความและชื่อด้านล่างได้ทันที และกด <span class="text-emerald-300 font-semibold">ดาวน์โหลดไฟล์ PDF</span> เพื่อบันทึกเป็นขนาด A4 แนวนอนเต็มแผ่นครับ
+        กดปุ่ม <span class="text-amber-300 font-semibold">ข้อ 1 / ข้อ 2 / ข้อ 3</span> ด้านบนเพื่อสลับดูและเลือกข้อที่ไม่ซ้ำกับเพื่อน สามารถแก้ไขข้อความได้ทุกจุด และกด <span class="text-emerald-300 font-semibold">ดาวน์โหลดไฟล์ PDF</span> เพื่อบันทึกข้อที่เลือกเป็นขนาด A4 แนวนอนเต็มแผ่นครับ
       </p>
     </div>
 
@@ -599,38 +522,287 @@
     }
 
     /**
-     * Interactive Choice Selection (Click card area outside text editing to test answer)
+     * 3 English Idiom Questions (Each parallels a Thai Idiom + Custom SVG)
      */
-    const choiceCards = document.querySelectorAll('.choice-card');
-    choiceCards.forEach((card) => {
-      card.addEventListener('click', (e) => {
+    const BLANK_HTML = '<span style="display:inline-block;border-bottom:3px dashed #d97706;color:#b45309;font-weight:800;padding:0 12px;min-width:190px;text-align:center;">&nbsp;</span>';
+
+    const QUIZ_DATA = [
+      {
+        badge: 'ข้อที่ 1',
+        speakerA: 'Why are you listening to an English podcast while jogging in the park?',
+        speakerB: `I want to get fit and improve my listening skills at the same time — it’s like ${BLANK_HTML}.`,
+        choices: [
+          { num: 1, text: 'killing two birds with one stone', correct: true },
+          { num: 2, text: 'crying over spilled milk', correct: false },
+          { num: 3, text: 'letting the cat out of the bag', correct: false },
+          { num: 4, text: 'burning the midnight oil', correct: false }
+        ],
+        answerText: '1. killing two birds with one stone',
+        explanationHtml: 'แปลตรงตัวว่า <strong>“ฆ่านกสองตัวด้วยหินก้อนเดียว”</strong> ซึ่งตรงกับสำนวนไทยว่า <strong style="color:#b45309;background:#fef3c7;padding:1px 6px;border-radius:6px;">“ยิงปืนนัดเดียวได้นกสองตัว”</strong> หมายถึง ทำสิ่งเดียวแต่ได้ประโยชน์ถึงสองอย่างพร้อมกัน (วิ่งออกกำลังกายไปด้วย ฝึกฟังภาษาอังกฤษไปด้วย)',
+        glossaryHtml: '<strong style="color:#0f172a;">ความหมายตัวเลือกอื่น :</strong> (2) เสียดายเรื่องที่ผ่านไปแล้ว • (3) เผลอเปิดเผยความลับ • (4) ทำงาน/อ่านหนังสือดึกดื่น',
+        taglineHtml: '<i class="fa-solid fa-sparkles" style="margin-right:6px;"></i>1 Action = 2 Great Results!',
+        toastCorrect: 'killing two birds with one stone = ยิงปืนนัดเดียวได้นกสองตัว',
+        toastHint: 'คำใบ้: ทำอย่างเดียวแต่ได้ประโยชน์ถึง 2 อย่างพร้อมกัน',
+        svg: `
+          <svg viewBox="0 0 380 185" width="100%" height="185" xmlns="http://www.w3.org/2000/svg" aria-label="Two birds perched on a branch">
+            <circle cx="190" cy="86" r="68" fill="#FBBF24" opacity="0.16"></circle>
+            <circle cx="190" cy="86" r="46" fill="#FBBF24" opacity="0.22"></circle>
+            <circle cx="62" cy="40" r="3.5" fill="#FDE68A"></circle>
+            <circle cx="322" cy="36" r="4" fill="#FDE68A"></circle>
+            <circle cx="342" cy="82" r="2.5" fill="#6EE7B7"></circle>
+            <circle cx="44" cy="96" r="2.5" fill="#6EE7B7"></circle>
+            <path d="M26 146 Q 130 124, 210 132 T 356 112" stroke="#D97706" stroke-width="6" stroke-linecap="round" fill="none"></path>
+            <path d="M58 140 C 44 126, 62 114, 74 134 Z" fill="#34D399"></path>
+            <path d="M312 120 C 318 100, 338 104, 326 122 Z" fill="#34D399"></path>
+            <path d="M204 132 C 194 148, 216 154, 218 134 Z" fill="#10B981"></path>
+            <g transform="translate(96, 68)">
+              <path d="M8 46 L-14 58 L-6 36 Z" fill="#D97706"></path>
+              <ellipse cx="28" cy="38" rx="26" ry="20" fill="#FBBF24"></ellipse>
+              <path d="M16 32 Q 30 22, 42 36 Q 28 46, 16 32 Z" fill="#F59E0B"></path>
+              <circle cx="46" cy="22" r="14" fill="#FCD34D"></circle>
+              <circle cx="51" cy="20" r="2.6" fill="#0F172A"></circle>
+              <circle cx="52" cy="19" r="0.9" fill="#FFFFFF"></circle>
+              <path d="M59 20 L70 24 L59 28 Z" fill="#EA580C"></path>
+              <line x1="24" y1="56" x2="22" y2="66" stroke="#FDE68A" stroke-width="2.5" stroke-linecap="round"></line>
+              <line x1="34" y1="56" x2="36" y2="66" stroke="#FDE68A" stroke-width="2.5" stroke-linecap="round"></line>
+            </g>
+            <g transform="translate(216, 60)">
+              <path d="M46 46 L68 58 L60 36 Z" fill="#059669"></path>
+              <ellipse cx="26" cy="38" rx="26" ry="20" fill="#34D399"></ellipse>
+              <path d="M12 36 Q 24 22, 38 32 Q 26 46, 12 36 Z" fill="#10B981"></path>
+              <circle cx="8" cy="22" r="14" fill="#6EE7B7"></circle>
+              <circle cx="3" cy="20" r="2.6" fill="#0F172A"></circle>
+              <circle cx="2" cy="19" r="0.9" fill="#FFFFFF"></circle>
+              <path d="M-5 20 L-16 24 L-5 28 Z" fill="#F59E0B"></path>
+              <line x1="20" y1="56" x2="18" y2="66" stroke="#A7F3D0" stroke-width="2.5" stroke-linecap="round"></line>
+              <line x1="30" y1="56" x2="32" y2="66" stroke="#A7F3D0" stroke-width="2.5" stroke-linecap="round"></line>
+            </g>
+            <path d="M72 168 Q 190 12, 308 164" stroke="#FDE68A" stroke-width="2.2" stroke-dasharray="6 6" fill="none" opacity="0.85"></path>
+            <g transform="translate(190, 26)">
+              <circle cx="0" cy="0" r="13" fill="#F59E0B" stroke="#FFFBEB" stroke-width="2.5"></circle>
+              <text x="0" y="5" text-anchor="middle" fill="#0B2725" font-size="13" font-weight="800" font-family="Sarabun, sans-serif">2x</text>
+            </g>
+          </svg>
+        `
+      },
+      {
+        badge: 'ข้อที่ 2',
+        speakerA: 'Mark is already furious about losing the match. Should I tease him about his mistake?',
+        speakerB: `No way! That would only ${BLANK_HTML}. Let him calm down first.`,
+        choices: [
+          { num: 1, text: 'break the ice', correct: false },
+          { num: 2, text: 'add fuel to the fire', correct: true },
+          { num: 3, text: 'hit the sack', correct: false },
+          { num: 4, text: 'feel under the weather', correct: false }
+        ],
+        answerText: '2. add fuel to the fire',
+        explanationHtml: 'แปลตรงตัวว่า <strong>“เติมเชื้อเพลิงลงในกองไฟ”</strong> ซึ่งตรงกับสำนวนไทยว่า <strong style="color:#b45309;background:#fef3c7;padding:1px 6px;border-radius:6px;">“เอาน้ำมันราดกองไฟ”</strong> หมายถึง พูดหรือกระทำสิ่งใดที่ยิ่งทำให้สถานการณ์ที่แย่หรือความโกรธลุกลามหนักขึ้นกว่าเดิม',
+        glossaryHtml: '<strong style="color:#0f172a;">ความหมายตัวเลือกอื่น :</strong> (1) ละลายพฤติกรรม/ทำลายความเงียบ • (3) เข้านอน • (4) รู้สึกไม่สบาย',
+        taglineHtml: '<i class="fa-solid fa-fire" style="margin-right:6px;"></i>Don’t Make a Bad Situation Worse!',
+        toastCorrect: 'add fuel to the fire = เอาน้ำมันราดกองไฟ',
+        toastHint: 'คำใบ้: การพูดแหย่คนที่กำลังโกรธ จะยิ่งทำให้เรื่องบานปลาย',
+        svg: `
+          <svg viewBox="0 0 380 185" width="100%" height="185" xmlns="http://www.w3.org/2000/svg" aria-label="Campfire with fuel drops adding to the flames">
+            <!-- Warm Glow -->
+            <circle cx="190" cy="112" r="68" fill="#F97316" opacity="0.18"></circle>
+            <circle cx="190" cy="112" r="44" fill="#FBBF24" opacity="0.22"></circle>
+            <!-- Sparks -->
+            <circle cx="122" cy="58" r="3.5" fill="#FDE68A"></circle>
+            <circle cx="256" cy="52" r="4" fill="#FB923C"></circle>
+            <circle cx="105" cy="96" r="2.5" fill="#FBBF24"></circle>
+            <circle cx="278" cy="88" r="2.5" fill="#FDE68A"></circle>
+            <!-- Crossed Logs -->
+            <rect x="128" y="144" width="124" height="14" rx="7" fill="#92400E" transform="rotate(-8 190 151)"></rect>
+            <rect x="128" y="144" width="124" height="14" rx="7" fill="#B45309" transform="rotate(9 190 151)"></rect>
+            <!-- Outer Flame -->
+            <path d="M190 50 C 228 84, 240 124, 224 148 C 214 160, 166 160, 156 148 C 140 124, 152 84, 190 50 Z" fill="#EA580C"></path>
+            <!-- Middle Flame -->
+            <path d="M190 74 C 216 100, 224 128, 212 148 C 204 156, 176 156, 168 148 C 156 128, 164 100, 190 74 Z" fill="#F59E0B"></path>
+            <!-- Inner Core Flame -->
+            <path d="M190 102 C 204 118, 208 136, 198 148 C 194 152, 186 152, 182 148 C 172 136, 176 118, 190 102 Z" fill="#FEF08A"></path>
+            <!-- Pouring Fuel Droplets from Top -->
+            <path d="M190 14 C 197 26, 200 32, 190 38 C 180 32, 183 26, 190 14 Z" fill="#38BDF8" stroke="#E0F2FE" stroke-width="1.5"></path>
+            <circle cx="190" cy="48" r="4" fill="#7DD3FC"></circle>
+            <!-- Dashed Motion Arcs -->
+            <path d="M148 36 Q 134 56, 142 78" stroke="#FDE68A" stroke-width="2" stroke-dasharray="4 4" fill="none" opacity="0.7"></path>
+            <path d="M232 36 Q 246 56, 238 78" stroke="#FDE68A" stroke-width="2" stroke-dasharray="4 4" fill="none" opacity="0.7"></path>
+          </svg>
+        `
+      },
+      {
+        badge: 'ข้อที่ 3',
+        speakerA: 'Do you think Ben really feels sorry for breaking your model? He is crying so hard!',
+        speakerB: `Not at all! Those are just ${BLANK_HTML}. He was laughing about it a minute ago.`,
+        choices: [
+          { num: 1, text: 'a blessing in disguise', correct: false },
+          { num: 2, text: 'a couch potato', correct: false },
+          { num: 3, text: 'crocodile tears', correct: true },
+          { num: 4, text: 'butterflies in his stomach', correct: false }
+        ],
+        answerText: '3. crocodile tears',
+        explanationHtml: 'แปลตรงตัวว่า <strong>“น้ำตาจระเข้”</strong> ซึ่งตรงกับสำนวนไทยเป๊ะๆ ว่า <strong style="color:#b45309;background:#fef3c7;padding:1px 6px;border-radius:6px;">“น้ำตาจระเข้”</strong> หมายถึง การแสร้งทำเป็นร้องไห้หรือเสียใจทั้งที่ในใจไม่ได้รู้สึกเสียใจจริง',
+        glossaryHtml: '<strong style="color:#0f172a;">ความหมายตัวเลือกอื่น :</strong> (1) โชคดีในคราบโชคร้าย • (2) คนขี้เกียจเอาแต่นั่งดูทีวี • (4) อาการตื่นเต้นประหม่า',
+        taglineHtml: '<i class="fa-solid fa-droplet" style="margin-right:6px;"></i>Fake Sadness, Not Real Tears!',
+        toastCorrect: 'crocodile tears = น้ำตาจระเข้ (แสร้งทำเป็นเสียใจ)',
+        toastHint: 'คำใบ้: แกล้งร้องไห้เหมือนสัตว์เลื้อยคลานชนิดหนึ่ง',
+        svg: `
+          <svg viewBox="0 0 380 185" width="100%" height="185" xmlns="http://www.w3.org/2000/svg" aria-label="Cartoon crocodile shedding big blue tears">
+            <!-- Soft Moon/Water Halo -->
+            <circle cx="190" cy="92" r="66" fill="#34D399" opacity="0.14"></circle>
+            <!-- Water Ripples -->
+            <path d="M40 150 Q 95 138, 150 150 T 260 150 T 340 150" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.7"></path>
+            <path d="M68 164 Q 128 154, 190 164 T 312 164" stroke="#7DD3FC" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.5"></path>
+            <!-- Crocodile Head & Snout -->
+            <g transform="translate(88, 56)">
+              <!-- Back Scales -->
+              <path d="M18 48 L28 34 L38 48 Z" fill="#059669"></path>
+              <path d="M38 44 L48 30 L58 44 Z" fill="#059669"></path>
+              <!-- Main Head & Long Snout -->
+              <path d="M16 86 C 16 52, 42 40, 82 42 L 166 48 C 188 50, 196 64, 192 78 C 188 88, 174 92, 154 92 L 22 92 Z" fill="#10B981"></path>
+              <!-- Lighter Belly/Jaw Line -->
+              <path d="M26 84 L 182 84 C 176 90, 164 92, 150 92 L 26 92 Z" fill="#6EE7B7"></path>
+              <!-- Teeth -->
+              <polygon points="108,84 114,93 120,84" fill="#FFFBEB"></polygon>
+              <polygon points="130,84 136,93 142,84" fill="#FFFBEB"></polygon>
+              <polygon points="152,84 158,92 164,84" fill="#FFFBEB"></polygon>
+              <!-- Nostril -->
+              <circle cx="174" cy="58" r="3.5" fill="#064E3B"></circle>
+              <!-- Eye Bump -->
+              <circle cx="76" cy="34" r="18" fill="#34D399"></circle>
+              <circle cx="78" cy="34" r="11" fill="#FFFBEB"></circle>
+              <circle cx="81" cy="34" r="5.5" fill="#0F172A"></circle>
+              <circle cx="83" cy="32" r="2" fill="#FFFFFF"></circle>
+              <!-- Dramatic Big Blue Teardrops -->
+              <path d="M74 52 C 82 64, 84 72, 74 78 C 64 72, 66 64, 74 52 Z" fill="#38BDF8" stroke="#E0F2FE" stroke-width="1.5"></path>
+              <path d="M96 66 C 102 76, 103 82, 96 86 C 89 82, 90 76, 96 66 Z" fill="#7DD3FC" stroke="#E0F2FE" stroke-width="1.2"></path>
+            </g>
+            <!-- Sparkles -->
+            <circle cx="62" cy="48" r="3.5" fill="#FDE68A"></circle>
+            <circle cx="318" cy="44" r="4" fill="#FDE68A"></circle>
+            <circle cx="332" cy="98" r="2.5" fill="#7DD3FC"></circle>
+          </svg>
+        `
+      }
+    ];
+
+    let currentQuestionIndex = 0;
+
+    const qBadgeEl = document.getElementById('q-badge');
+    const qSpeakerAEl = document.getElementById('q-speaker-a');
+    const qSpeakerBEl = document.getElementById('q-speaker-b');
+    const qChoicesGrid = document.getElementById('q-choices-grid');
+    const qIllustrationEl = document.getElementById('q-illustration');
+    const qTaglineEl = document.getElementById('q-tagline');
+    const qAnswerTextEl = document.getElementById('q-answer-text');
+    const qExplanationTextEl = document.getElementById('q-explanation-text');
+    const qGlossaryTextEl = document.getElementById('q-glossary-text');
+    const qTabBtns = document.querySelectorAll('.q-tab-btn');
+
+    /**
+     * Save any user text edits before switching to another question
+     */
+    function saveCurrentEdits() {
+      const q = QUIZ_DATA[currentQuestionIndex];
+      if (!q) return;
+      q.badge = qBadgeEl.textContent.trim();
+      q.speakerA = qSpeakerAEl.innerHTML;
+      q.speakerB = qSpeakerBEl.innerHTML;
+      q.taglineHtml = qTaglineEl.innerHTML;
+      q.answerText = qAnswerTextEl.textContent.trim();
+      q.explanationHtml = qExplanationTextEl.innerHTML;
+      q.glossaryHtml = qGlossaryTextEl.innerHTML;
+
+      const choiceTexts = qChoicesGrid.querySelectorAll('.choice-text');
+      choiceTexts.forEach((el, idx) => {
+        if (q.choices[idx]) {
+          q.choices[idx].text = el.textContent.trim();
+        }
+      });
+    }
+
+    /**
+     * Render selected question into the A4 Canvas
+     */
+    function loadQuestion(index) {
+      currentQuestionIndex = index;
+      const q = QUIZ_DATA[index];
+      if (!q) return;
+
+      qBadgeEl.textContent = q.badge;
+      qSpeakerAEl.innerHTML = q.speakerA;
+      qSpeakerBEl.innerHTML = q.speakerB;
+      qIllustrationEl.innerHTML = q.svg;
+      qTaglineEl.innerHTML = q.taglineHtml;
+      qAnswerTextEl.textContent = q.answerText;
+      qExplanationTextEl.innerHTML = q.explanationHtml;
+      qGlossaryTextEl.innerHTML = q.glossaryHtml;
+
+      // Render 4 choices
+      qChoicesGrid.innerHTML = q.choices.map((c) => `
+        <div class="choice-card" data-choice="${c.num}" data-correct="${c.correct}">
+          <div style="width:38px;height:38px;border-radius:12px;background:#0d3b38;color:#fbbf24;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            ${c.num}
+          </div>
+          <p class="choice-text" contenteditable="true" style="margin:0;font-size:20px;font-weight:700;color:#0f172a;line-height:1.3;">
+            ${c.text}
+          </p>
+        </div>
+      `).join('');
+
+      // Update active tab styling
+      qTabBtns.forEach((btn) => {
+        const btnIdx = parseInt(btn.getAttribute('data-q-index'), 10);
+        if (btnIdx === index) {
+          btn.classList.add('bg-amber-400', 'text-[#0b2725]');
+          btn.classList.remove('text-emerald-200', 'hover:text-white');
+        } else {
+          btn.classList.remove('bg-amber-400', 'text-[#0b2725]');
+          btn.classList.add('text-emerald-200', 'hover:text-white');
+        }
+      });
+    }
+
+    // Bind Question Switcher Tabs
+    qTabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetIdx = parseInt(btn.getAttribute('data-q-index'), 10);
+        if (targetIdx === currentQuestionIndex) return;
+        saveCurrentEdits();
+        loadQuestion(targetIdx);
+      });
+    });
+
+    /**
+     * Interactive Choice Selection (Event delegation for all 3 questions)
+     */
+    if (qChoicesGrid) {
+      qChoicesGrid.addEventListener('click', (e) => {
+        const card = e.target.closest('.choice-card');
+        if (!card) return;
+
         // Don't trigger quiz check if user is actively editing text inside <p>
         if (document.activeElement && document.activeElement.getAttribute('contenteditable') === 'true' && e.target === document.activeElement) {
           return;
         }
-        choiceCards.forEach((c) => c.classList.remove('is-correct', 'is-wrong'));
 
+        const allCards = qChoicesGrid.querySelectorAll('.choice-card');
+        allCards.forEach((c) => c.classList.remove('is-correct', 'is-wrong'));
+
+        const q = QUIZ_DATA[currentQuestionIndex];
         const isCorrect = card.getAttribute('data-correct') === 'true';
         if (isCorrect) {
           card.classList.add('is-correct');
           setAnswerVisibility(false);
-          showToast(
-            'ถูกต้องครับ! 🎉',
-            'killing two birds with one stone = ยิงปืนนัดเดียวได้นกสองตัว',
-            'fa-circle-check',
-            4000
-          );
+          showToast('ถูกต้องครับ! 🎉', q.toastCorrect, 'fa-circle-check', 4000);
         } else {
           card.classList.add('is-wrong');
-          showToast(
-            'ยังไม่ใช่นะครับ ลองใหม่อีกครั้ง!',
-            'คำใบ้: ทำอย่างเดียวแต่ได้ประโยชน์ถึง 2 อย่างพร้อมกัน',
-            'fa-circle-xmark',
-            3500
-          );
+          showToast('ยังไม่ใช่นะครับ ลองใหม่อีกครั้ง!', q.toastHint, 'fa-circle-xmark', 3500);
         }
       });
-    });
+    }
+
+    // Initialize Question 1 on load
+    loadQuestion(0);
 
     /**
      * Method 2: Native Vector Print to PDF
@@ -676,6 +848,7 @@
           }
 
           quizCanvas.style.transform = 'scale(1)';
+          quizCanvas.classList.add('is-exporting');
           scaleContainer.style.width = `${CANVAS_WIDTH}px`;
           scaleContainer.style.height = `${CANVAS_HEIGHT}px`;
 
@@ -688,7 +861,14 @@
             windowWidth: CANVAS_WIDTH,
             windowHeight: CANVAS_HEIGHT,
             scrollX: 0,
-            scrollY: 0
+            scrollY: 0,
+            onclone: (clonedDoc) => {
+              const clonedCanvas = clonedDoc.getElementById('quiz-canvas');
+              if (clonedCanvas) {
+                clonedCanvas.classList.add('is-exporting');
+                clonedCanvas.style.transform = 'none';
+              }
+            }
           });
 
           const imgData = canvas.toDataURL('image/png', 1.0);
@@ -701,11 +881,12 @@
           });
 
           pdf.addImage(imgData, 'PNG', 0, 0, 297, 210, undefined, 'FAST');
-          pdf.save('English-Idiom-Quiz-A4.pdf');
+          const fileName = `English-Idiom-Quiz-Q${currentQuestionIndex + 1}-A4.pdf`;
+          pdf.save(fileName);
 
           showToast(
             'ดาวน์โหลดไฟล์ PDF สำเร็จ!',
-            'บันทึกไฟล์ English-Idiom-Quiz-A4.pdf เรียบร้อยแล้วครับ',
+            `บันทึกไฟล์ ${fileName} เรียบร้อยแล้วครับ`,
             'fa-circle-check',
             4500
           );
@@ -713,11 +894,12 @@
           console.error('PDF export error:', err);
           showToast(
             'เกิดข้อผิดพลาดในการสร้าง PDF',
-            'สามารถใช้ปุ่ม "บันทึกเป็น PDF (คมชัด 100%)" แทนได้ทันทีครับ',
+            'สามารถใช้ปุ่ม “บันทึกเป็น PDF (คมชัด 100%)” แทนได้ทันทีครับ',
             'fa-triangle-exclamation',
             6000
           );
         } finally {
+          quizCanvas.classList.remove('is-exporting');
           quizCanvas.style.transform = prevTransform;
           scaleContainer.style.width = prevW;
           scaleContainer.style.height = prevH;
